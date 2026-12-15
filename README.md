@@ -1,19 +1,19 @@
 # Important Email Interception
  
 An n8n workflow that watches a Gmail inbox and sends a Telegram notification only for emails that actually need attention: replies to job applications, recruiter outreach, portfolio contact-form messages, client inquiries and personal emails. Newsletters, job alerts and automated notifications are ignored.
- 
-![Workflow overview](https://drive.google.com/thumbnail?id=1n6_H2AuRle5asjBIfb3Lg7W8jxhNIY0S&sz=w1600)
+
+![Workflow overview](https://drive.google.com/thumbnail?id=152LJXaConI-bFNxBQ1clNHxUVEwE3TpF&sz=w1600)
  
 ![Workflow details](https://drive.google.com/thumbnail?id=19OoJmGAVOY88rj3H0hUhl7-HXqsIvxCH&sz=w1600)
- 
+
 ## How it works
  
 1. **Schedule Trigger** runs every 10 minutes.
-2. **Gmail: Get Many** fetches recent emails that haven't been processed yet (`-from:me -label:ai-checked newer_than:2d -category:promotions -category:social`).
-3. **Loop Over Items** processes the emails one at a time.
-4. **Basic LLM Chain** (Groq, `openai/gpt-oss-20b`) classifies each email and returns `important`, `category`, `reason` and `summary`.
+2. **Gmail: Get Many** fetches up to 6 recent emails that haven't been processed yet (`-from:me -label:ai-checked newer_than:2d -category:promotions -category:social`).
+3. **Loop Over Items** processes the emails one at a time, with a 1-minute pause between them to stay under Groq's free-tier rate limits.
+4. **Basic LLM Chain** (Groq, `openai/gpt-oss-120b`) classifies each email and returns `important`, `category`, `reason` and `summary`.
 5. Important emails are sent to Telegram with the sender, subject, summary and a direct Gmail link.
-6. Every processed email gets the `ai-checked` Gmail label, so it is never classified twice. If a run fails, unlabeled emails are retried on the next run.
+6. Every processed email gets the `ai-checked` Gmail label, so it is never classified twice. If classification fails, the email is left unlabeled and retried on the next run.
 Errors are reported to a separate Telegram bot: classification failures from within the main workflow, and any other failure through the error workflow.
  
 ### Example notification
@@ -28,8 +28,8 @@ Errors are reported to a separate Telegram bot: classification failures from wit
 ## Setup
  
 1. Import both workflows into n8n.
-2. Create credentials: Gmail OAuth2, Groq API, and a Telegram API credential for each bot (alerts and errors).
-3. Create a Gmail label named `ai-checked` and select it in the **AddLabel** node.
+2. Create credentials: Gmail OAuth2, Groq API, and a Telegram API credential for each bot (alerts and errors), then select them in the nodes that use them (the exported files carry only the credential names).
+3. Create a Gmail label named `ai-checked` and select it in the **AddLabel** node (it replaces `YOUR_AI_CHECKED_LABEL_ID`).
 4. Replace the placeholders below.
 5. In the main workflow's **Settings**, set **Error Workflow** to the error workflow.
 6. Activate the main workflow.

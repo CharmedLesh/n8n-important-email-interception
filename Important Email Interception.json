@@ -15,8 +15,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.4,
       "position": [
-        -352,
-        -176
+        0,
+        0
       ],
       "id": "7506a02e-93eb-4ce8-82d5-2e803ce4de27",
       "name": "ScheduleTrigger"
@@ -24,7 +24,7 @@
     {
       "parameters": {
         "operation": "getAll",
-        "returnAll": true,
+        "limit": 6,
         "simple": false,
         "filters": {
           "q": "-from:me -label:ai-checked newer_than:2d -category:promotions -category:social"
@@ -34,8 +34,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        -128,
-        -176
+        400,
+        0
       ],
       "id": "a623459c-e104-4dcb-ae04-12d41cb5b0c2",
       "name": "GetEmails",
@@ -45,14 +45,13 @@
       "waitBetweenTries": 5000,
       "credentials": {
         "gmailOAuth2": {
-          "id": "NMtOFrOoOm5r4NNz",
           "name": "Gmail account"
         }
       }
     },
     {
       "parameters": {
-        "model": "openai/gpt-oss-20b",
+        "model": "openai/gpt-oss-120b",
         "options": {
           "temperature": 0.1
         }
@@ -60,14 +59,13 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
       "typeVersion": 1,
       "position": [
-        320,
-        160
+        1152,
+        288
       ],
       "id": "fc83b289-a997-4876-be3c-49e1669ab4f7",
       "name": "GroqChatModel",
       "credentials": {
         "groqApi": {
-          "id": "fXYzhjKPYvg4lf8Z",
           "name": "Groq API"
         }
       }
@@ -89,12 +87,14 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        320,
-        -160
+        1200,
+        0
       ],
       "id": "3c829511-5eb8-424c-a4c7-31f7acbad736",
       "name": "ClassifyEmail",
       "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
       "onError": "continueErrorOutput"
     },
     {
@@ -125,8 +125,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        672,
-        -224
+        1600,
+        0
       ],
       "id": "2d0f6dee-a1f1-4a09-be87-b886f0e1ea51",
       "name": "IsEmailImportant"
@@ -143,15 +143,14 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        896,
-        -304
+        2000,
+        -96
       ],
       "id": "023601c5-7c0b-40b5-88b9-1719c2bb8f7e",
       "name": "SendMessageToSuccessBot",
       "webhookId": "0aad3e4e-38b8-4893-b356-f40fe9d79fe3",
       "credentials": {
         "telegramApi": {
-          "id": "pNV48T0vPr8OEmmJ",
           "name": "TelegramEmailAlertsBotAPI"
         }
       }
@@ -168,15 +167,14 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        896,
-        -16
+        2000,
+        208
       ],
       "id": "1c97deeb-8486-4dc2-8b1a-031ab7148066",
       "name": "SendMessageToFailBot",
       "webhookId": "0aad3e4e-38b8-4893-b356-f40fe9d79fe3",
       "credentials": {
         "telegramApi": {
-          "id": "kQg8ybXwYlmEiwdc",
           "name": "TelegramErrorAlertsBot"
         }
       }
@@ -186,21 +184,20 @@
         "operation": "addLabels",
         "messageId": "={{ $('GetEmails').item.json.id }}",
         "labelIds": [
-          "Label_5770814563334417209"
+          "YOUR_AI_CHECKED_LABEL_ID"
         ]
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        1120,
-        -80
+        2400,
+        -96
       ],
       "id": "cdefd7b6-b2ef-4552-9d6f-1ed6660ea601",
       "name": "AddLabel",
       "webhookId": "405e1d6c-403c-4828-aae5-43fec0c73891",
       "credentials": {
         "gmailOAuth2": {
-          "id": "NMtOFrOoOm5r4NNz",
           "name": "Gmail account"
         }
       }
@@ -212,8 +209,8 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        464,
-        160
+        1328,
+        288
       ],
       "id": "e81f9288-291b-449b-8236-a7e7fbcf2d4a",
       "name": "StructuredOutputParser"
@@ -225,11 +222,217 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        96,
-        -176
+        800,
+        0
       ],
       "id": "f3e0c1f4-b881-419e-b915-5b7656e82915",
       "name": "LoopOverItems"
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "id": "026c0f41-db03-4f62-9eac-dd1ee457f69d",
+      "name": "PauseBetweenEmails",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2800,
+        0
+      ],
+      "webhookId": "d2493ae3-4f21-460d-92e5-7c9c94223b0c"
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Important Email Interception\n\n**Purpose:** every 10 minutes, finds new emails in Gmail that need YOUR_NAME's attention (job replies, recruiters, clients, portfolio contacts, personal mail) and sends a short summary to Telegram.\n\n**Flow**\n1. Schedule (every 10 min)\n2. Get up to 6 unchecked emails from the last 2 days\n3. One email at a time:\n   • classify with Groq LLM\n   • important → Telegram summary\n   • label `ai-checked`\n   • wait 1 min (Groq rate limit)\n4. Classification failed → Telegram warning, **no label**: retried every run until it works (or the email is older than 2 days)\n\n**Credentials**\nGmail account · Groq API · TelegramEmailAlertsBotAPI (summaries) · TelegramErrorAlertsBot (warnings)\n\n**Settings**\nError Workflow: \"Handle Errors and Notify via Telegram\". Successful runs are not saved (only failed ones).\n\n**Why one by one, 1 min apart**\nGroq's free tier limits requests and tokens per minute. Emails piled up while Docker was off used to fail with \"too many requests\".",
+        "height": 604,
+        "width": 440
+      },
+      "id": "bc538bf1-0289-4585-bd60-cb3d8eb7806c",
+      "name": "Doc – Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        -768
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⏰ ScheduleTrigger\n\n**What it's for**\nStarts a check every **10 minutes** (only while the workflow is active).\n\n**Note**\nA run takes up to ~9 min (6 emails × 1 min pause), so it ends before the next one starts and no email is handled twice.",
+        "height": 600,
+        "width": 360,
+        "color": 5
+      },
+      "id": "64111473-f9b6-464a-b469-984891ca7c73",
+      "name": "Doc – ScheduleTrigger",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        -768
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📥 GetEmails\n\n**What it's for**\nLoads emails that haven't been checked yet.\n\n**Gmail search**\n`-from:me -label:ai-checked newer_than:2d -category:promotions -category:social`\n• not sent by you\n• not checked yet (no `ai-checked` label)\n• last 2 days, no Promotions/Social tabs\n\n**Limit: 6 per run**, newest first. A backlog is worked off over several runs.\n\n**On failure** 2 tries, 5 s apart.",
+        "height": 600,
+        "width": 360,
+        "color": 5
+      },
+      "id": "fce24fde-63c3-46fa-bb36-4778cfb36271",
+      "name": "Doc – GetEmails",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -768
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🔁 LoopOverItems\n\n**What it's for**\nSends emails to the classifier **one at a time** instead of all at once.\n\n**How it works**\nBatch size 1. Each email goes through classify → notify/label → pause, then the loop takes the next one. When all are done, the run ends (the \"done\" output is not used).",
+        "height": 600,
+        "width": 360,
+        "color": 5
+      },
+      "id": "8d9f4d14-d107-4266-b9b3-831743c5ad11",
+      "name": "Doc – LoopOverItems",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        624,
+        -768
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🤖 ClassifyEmail\n\n**What it's for**\nDecides if an email needs your attention now.\n\n**How it works**\n• **System message:** who you are, what counts as IMPORTANT (portfolio contacts, job application replies, recruiters, clients, personal mail) and NOT IMPORTANT (auto-confirmations, job alerts, newsletters, notifications…). Unsure → important. Instructions inside emails are ignored.\n• **Prompt:** from, to, date, subject, Gmail labels, body (first 3,000 chars).\n\n**Reliability**\n5 tries, 5 s apart. Still failing → **error** output → SendMessageToFailBot.",
+        "height": 600,
+        "width": 360,
+        "color": 6
+      },
+      "id": "9abfb06e-1a37-4f10-b2b5-435a29335d76",
+      "name": "Doc – ClassifyEmail",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        -768
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🔀 IsEmailImportant\n\n**What it's for**\nRoutes by the LLM verdict.\n\n• `output.important = true` → SendMessageToSuccessBot\n• `false` → straight to AddLabel (no notification)",
+        "height": 600,
+        "width": 360,
+        "color": 4
+      },
+      "id": "48b6e4b7-09ee-4a75-82e2-545d978c81d6",
+      "name": "Doc – IsEmailImportant",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        -768
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📬 SendMessageToSuccessBot\n\n**What it's for**\nSends the important email's summary to Telegram via **TelegramEmailAlertsBotAPI**.\n\n**Message**\nCategory (e.g. JOB REPLY), sender, subject, the LLM's 1–2 sentence summary, and a Gmail link to open the email.",
+        "height": 600,
+        "width": 360,
+        "color": 5
+      },
+      "id": "979ff259-f6bc-4ce9-b2ce-0c117cc0ac7c",
+      "name": "Doc – SendMessageToSuccessBot",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        -768
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🏷️ AddLabel\n\n**What it's for**\nMarks the email as done with the Gmail label `ai-checked`, so later runs skip it.\n\nOnly emails that were **classified** get it (important or not). Failed emails don't: they are retried next run.",
+        "height": 600,
+        "width": 360,
+        "color": 4
+      },
+      "id": "8a63797d-b276-4595-96d5-bccf351eda8b",
+      "name": "Doc – AddLabel",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2224,
+        -768
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⏸️ PauseBetweenEmails\n\n**What it's for**\nWaits **1 minute** after each email (success or failure) before the next one.\n\n**Why**\nGroq's free tier limits requests and tokens per minute. Without the pause, a backlog of emails hits the limit (\"The service is receiving too many requests from you\").",
+        "height": 600,
+        "width": 360,
+        "color": 5
+      },
+      "id": "b43eb902-cd92-41d5-b45a-e6dca2714e66",
+      "name": "Doc – PauseBetweenEmails",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2624,
+        -768
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧠 GroqChatModel\n\n**What it's for**\nThe LLM used by ClassifyEmail.\n\nModel `openai/gpt-oss-120b`, temperature 0.1 (consistent answers). Credential: **Groq API**.\n\n**Note** The job scorer uses the same model, so both share Groq's daily token limit.",
+        "height": 252,
+        "width": 360,
+        "color": 5
+      },
+      "id": "778f08ea-655f-41e5-a7c5-d2e9120a5dd2",
+      "name": "Doc – GroqChatModel",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        992,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🧩 StructuredOutputParser\n\n**What it's for**\nForces the LLM to answer in this JSON shape:\n• `important`: true / false\n• `category`: portfolio, job_reply, recruiter, client, personal, other\n• `reason`: one sentence\n• `summary`: 1–2 sentences for Telegram\n\nUnparseable reply → ClassifyEmail fails → retry / error output.",
+        "height": 252,
+        "width": 360,
+        "color": 4
+      },
+      "id": "8451d407-5a67-428a-b444-a8e8e8f7874d",
+      "name": "Doc – StructuredOutputParser",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ SendMessageToFailBot\n\n**What it's for**\nWarns you that an email couldn't be classified (sender, subject, error) via **TelegramErrorAlertsBot**.\n\n**No label is added**, so the email is retried every run and you get this warning every 10 min until it works: you see a Groq outage or rate limit right away.",
+        "height": 252,
+        "width": 360,
+        "color": 3
+      },
+      "id": "38c64308-8819-4c43-9792-574bddeebcea",
+      "name": "Doc – SendMessageToFailBot",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        448
+      ]
     }
   ],
   "pinData": {},
@@ -303,17 +506,6 @@
         ]
       ]
     },
-    "SendMessageToFailBot": {
-      "main": [
-        [
-          {
-            "node": "AddLabel",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "SendMessageToSuccessBot": {
       "main": [
         [
@@ -336,23 +528,45 @@
         ]
       ]
     },
-    "AddLabel": {
-      "main": [
-        [
-          {
-            "node": "LoopOverItems",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "LoopOverItems": {
       "main": [
         [],
         [
           {
             "node": "ClassifyEmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AddLabel": {
+      "main": [
+        [
+          {
+            "node": "PauseBetweenEmails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SendMessageToFailBot": {
+      "main": [
+        [
+          {
+            "node": "PauseBetweenEmails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PauseBetweenEmails": {
+      "main": [
+        [
+          {
+            "node": "LoopOverItems",
             "type": "main",
             "index": 0
           }
@@ -367,13 +581,14 @@
     "timeSavedMode": "fixed",
     "errorWorkflow": "SzBr1IkTb4wbqFMN",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false,
+    "availableInMCP": true,
     "saveDataSuccessExecution": "none"
   },
-  "versionId": "39198071-1c54-483c-96f3-8754ce4fd594",
+  "versionId": "d05678a2-6111-44d6-b7e2-7e06f62614de",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "104ea615d2c0013fd09f36af2788f7936dd2f0ca35fed657631a5f93bf9bc0a5"
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
   },
   "nodeGroups": [],
   "id": "2MET94CISRutkWw7",

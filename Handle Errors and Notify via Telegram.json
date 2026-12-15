@@ -15,27 +15,76 @@
     {
       "parameters": {
         "chatId": "YOUR_TELEGRAM_CHAT_ID",
-        "text": "=   🚨 Workflow failed: {{ $json.workflow.name }}\n   Node: {{ $json.execution.lastNodeExecuted }}\n   Error: {{ $json.execution.error.message }}\n   Execution: {{ $json.execution.url }}",
+        "text": "=🚨 <b>Workflow failed:</b> {{ String($json.workflow?.name || 'unknown workflow').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}\n<b>Node:</b> {{ String($json.execution?.lastNodeExecuted || ($json.trigger ? 'trigger' : 'unknown')).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}\n<b>Error:</b> {{ String($json.execution?.error?.message || $json.trigger?.error?.message || 'no error message').slice(0, 1000).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}\n<b>Execution:</b> {{ String($json.execution?.url || 'not saved').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }}",
         "additionalFields": {
           "appendAttribution": false,
-          "disable_web_page_preview": true
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
         }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        240,
+        448,
         0
       ],
       "id": "f0c2cf06-f1c9-47bf-96a7-0e7907da8bd4",
       "name": "SendMessageToFailBot",
       "webhookId": "c6efa2af-9b3f-49d8-adb4-4e83b033fa85",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
       "credentials": {
         "telegramApi": {
-          "id": "kQg8ybXwYlmEiwdc",
           "name": "TelegramErrorAlertsBot"
         }
       }
+    },
+    {
+      "parameters": {
+        "content": "## 📋 Handle Errors and Notify via Telegram\n\n**Purpose:** a shared error handler. When any workflow that uses it fails, it sends one alert to Telegram so you know right away.\n\n**Used by** (set as **Error Workflow** in their settings):\n• Job Hunt – Score New Entries and Notify If Job Fits\n• Job Hunt scrapers: Djinni, DOU, robota.ua, LinkedIn\n• Important Email Interception\n\n**Flow**\n1. A workflow run fails\n2. TriggerError receives the failure details\n3. SendMessageToFailBot sends the alert\n\n**When it fires**\nOnly for **production** runs (schedule/trigger), not for manual test runs. Errors a workflow handles itself (error outputs, continue on fail) don't reach it.\n\n**To add a workflow**: its Settings → Error Workflow → this workflow.",
+        "height": 456,
+        "width": 420
+      },
+      "id": "901b79d4-1c42-4538-b68d-c1ca9f6ea8b9",
+      "name": "Doc – Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 🚨 TriggerError\n\n**What it's for**\nStarts this workflow when a workflow that uses it as Error Workflow fails.\n\n**Data it provides**\n• `workflow.name`: which workflow failed\n• `execution.lastNodeExecuted`: the node that failed\n• `execution.error.message`: the error\n• `execution.url`: link to the failed run\n• `trigger.error`: if the trigger itself failed (no execution saved)",
+        "height": 452,
+        "width": 380,
+        "color": 5
+      },
+      "id": "6a4e57fb-fd7d-42f2-8b3f-53d7ede13922",
+      "name": "Doc – TriggerError",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        96,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📨 SendMessageToFailBot\n\n**What it's for**\nSends the alert to Telegram via **TelegramErrorAlertsBot**.\n\n**Message**\n🚨 **Workflow failed:** name\n**Node:** failed node\n**Error:** message (first 1,000 chars)\n**Execution:** link to the run\n\n**Formatting**\n**Parse Mode: HTML** must stay on, or the `<b>` tags show as text. Values are HTML-escaped (`&`, `<`, `>`) so an error text can't break the message.\n\n**Reliability** 3 tries, 5 s apart.",
+        "height": 452,
+        "width": 400,
+        "color": 5
+      },
+      "id": "e5eccf00-1477-435a-8a1d-a94f1b0fe9a0",
+      "name": "Doc – SendMessageToFailBot",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        528,
+        -560
+      ]
     }
   ],
   "pinData": {},
@@ -55,12 +104,14 @@
   "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "availableInMCP": true
   },
-  "versionId": "c4892d3b-41b2-4c1f-b218-8fd75e1c9988",
+  "versionId": "00086815-511e-4e3b-a7e7-f9b88c819305",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "104ea615d2c0013fd09f36af2788f7936dd2f0ca35fed657631a5f93bf9bc0a5"
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
   },
   "nodeGroups": [],
   "id": "SzBr1IkTb4wbqFMN",
